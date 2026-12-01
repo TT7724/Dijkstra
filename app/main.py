@@ -3,6 +3,10 @@ from enum import Enum, auto
 import pygame
 import random
 import math
+from bisect import *
+
+from app.bridge import *
+
 
 class Mode(Enum):
     START = auto()
@@ -12,7 +16,7 @@ class Mode(Enum):
     TRAITEMENT = auto()
 
 
-class djikstra:
+class dijkstra:
     def __init__(self,
                  size: [int, int],
                  screen,
@@ -68,6 +72,13 @@ class djikstra:
 
                 pygame.draw.rect(self.screen, (0, 0, 0), rect, width=2)
 
+
+    def passage(self, reponse: list[(int, int)]):
+        x = self.screen_size / self.size[0]
+        y = self.screen_size / self.size[1]
+        for (col, row) in reponse:
+            rect = pygame.Rect(col * x, row * y, x, y)
+            pygame.draw.rect(self.screen, (125, 50, 70), rect)
 
 
 
@@ -181,6 +192,11 @@ class djikstra:
             return Mode.REFRESH
 
         elif coo_click_x > 600 and coo_click_x < 700:
+            res = convert_dijkstra(dij)
+            self.passage(res)
+
+
+            return Mode.WALL
             print(f"""- Start : {dij.get_start()}
     - End : {dij.get_end()}
     - Liste mur : {dij.get_list_wall()}
@@ -216,6 +232,7 @@ def obtention_coo(question: str) -> list[int]:
 
 
 if __name__ == '__main__':
+    ping()
     # Demande des coordonnée
     size = obtention_coo("Entrez la coordonnée pour la taille (format: 'col row') : ")
     mode = ""
@@ -237,10 +254,10 @@ if __name__ == '__main__':
     pygame.draw.rect(screen, (150, 0, 150), pygame.Rect(200, 725, 50, 50)) #Puls wall
     pygame.draw.rect(screen, (100, 0, 175), pygame.Rect(350, 725, 50, 50)) #moins Wall
 
-    #Lancement de Dijkstra
+    #Lancement de dijkstra
     pygame.draw.rect(screen, (0, 255, 0), pygame.Rect(600, 700, 100, 100))
 
-    dij = djikstra(screen=screen, size=size, screen_size=screen_size)
+    dij = dijkstra(screen=screen, size=size, screen_size=screen_size)
     dij.dessin_grille()
 
     running = True
